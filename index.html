@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sentinel Tennis Ultimate · Musalaev</title>
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Chart.js for graphs -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #0a0f1e;
+            font-family: 'Inter', sans-serif;
+            color: #fff;
+            line-height: 1.5;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Liquid blobs background */
+        .blob-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .blob {
+            position: absolute;
+            width: 60vmax;
+            height: 60vmax;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.3;
+            animation: blobMove 20s infinite alternate ease-in-out;
+        }
+
+        .blob1 {
+            background: radial-gradient(circle at 30% 30%, #00f0ff, transparent 70%);
+            top: -20vh;
+            left: -20vw;
+        }
+
+        .blob2 {
+            background: radial-gradient(circle at 70% 70%, #ff4dff, transparent 70%);
+            bottom: -30vh;
+            right: -10vw;
+            animation-duration: 25s;
+            animation-delay: -5s;
+        }
+
+        .blob3 {
+            background: radial-gradient(circle at 50% 50%, #ffd966, transparent 70%);
+            top: 40vh;
+            left: 40vw;
+            animation-duration: 30s;
+            animation-delay: -10s;
+        }
+
+        @keyframes blobMove {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(10vw, 10vh) scale(1.2); }
+        }
+
+        /* Main container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem 2rem 4rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Glassmorphism base */
+        .glass {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(16px) saturate(180%);
+            -webkit-backdrop-filter: blur(16px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 32px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.02) inset;
+            transition: all 0.3s ease;
+        }
+
+        .glass:hover {
+            border-color: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 30px 60px rgba(0, 240, 255, 0.15);
+        }
+
+        /* Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            margin-bottom: 3rem;
+            background: rgba(10, 15, 30, 0.6);
+            backdrop-filter: blur(12px);
+            border-radius: 60px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.6rem;
+            font-weight: 300;
+            letter-spacing: -0.02em;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(255,255,255,0.2);
+            color: #00f0ff;
+            font-size: 1.8rem;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 2.5rem;
+            font-weight: 400;
+            color: rgba(255,255,255,0.7);
+        }
+
+        .nav-menu a {
+            color: inherit;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .nav-menu a:hover {
+            color: #00f0ff;
+        }
+
+        .wallet-btn {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 40px;
+            padding: 0.7rem 1.8rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: default;
+            transition: all 0.2s;
+        }
+
+        .wallet-btn i {
+            color: #ffd966;
+        }
+
+        .wallet-btn:hover {
+            border-color: #00f0ff;
+            box-shadow: 0 0 20px rgba(0,240,255,0.3);
+        }
+
+        /* Hero section */
+        .hero {
+            text-align: center;
+            margin-bottom: 5rem;
+        }
+
+        .hero h1 {
+            font-size: 4.5rem;
+            font-weight: 300;
+            letter-spacing: -0.02em;
+            margin-bottom: 1rem;
+            line-height: 1.1;
+        }
+
+        .hero h1 span {
+            font-weight: 600;
+            background: linear-gradient(135deg, #00f0ff, #ff4dff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 15px rgba(0,240,255,0.5));
+        }
+
+        .hero-sub {
+            font-size: 1.3rem;
+            color: rgba(255,255,255,0.6);
+            max-width: 800px;
+            margin: 0 auto 3rem;
+        }
+
+        .metrics {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .metric-card {
+            background: rgba(255,255,255,0.03);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 40px;
+            padding: 1.5rem 2.5rem;
+            min-width: 200px;
+            transition: all 0.3s;
+        }
+
+        .metric-card:hover {
+            border-color: #00f0ff;
+            transform: translateY(-5px);
+        }
+
+        .metric-label {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.6;
+            margin-bottom: 0.5rem;
+        }
+
+        .metric-value {
+            font-size: 2.5rem;
+            font-weight: 600;
+            font-family: 'Space Grotesk', monospace;
+            background: linear-gradient(135deg, #fff, #ffd966);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .metric-desc {
+            font-size: 0.9rem;
+            opacity: 0.5;
+        }
+
+        .cta-btn {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 60px;
+            padding: 1.2rem 3.5rem;
+            font-size: 1.5rem;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 15px;
+            transition: all 0.3s;
+            cursor: default;
+            margin-top: 1rem;
+        }
+
+        .cta-btn i {
+            font-size: 2rem;
+            color: #ff4dff;
+        }
+
+        .cta-btn:hover {
+            border-color: #ff4dff;
+            box-shadow: 0 0 40px rgba(255,77,255,0.3);
+            transform: scale(1.02);
+        }
+
+        /* Schedule table */
+        .schedule {
+            margin-bottom: 5rem;
+        }
+
+        .section-title {
+            font-size: 2.8rem;
+            font-weight: 300;
+            letter-spacing: -0.02em;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .section-title i {
+            color: #00f0ff;
+            font-size: 2.5rem;
+        }
+
+        .schedule-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .match-card {
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .match-time {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #ffd966;
+            font-weight: 500;
+        }
+
+        .match-teams {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1.2rem;
+            font-weight: 500;
+        }
+
+        .match-teams .vs {
+            color: rgba(255,255,255,0.3);
+            margin: 0 10px;
+        }
+
+        .match-odds {
+            display: flex;
+            gap: 20px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.2rem;
+        }
+
+        .odds-p1 {
+            color: #00f0ff;
+        }
+        .odds-p2 {
+            color: #ff4dff;
+        }
+
+        .match-meta {
+            font-size: 0.85rem;
+            opacity: 0.6;
+            display: flex;
+            gap: 15px;
+        }
+
+        /* Express cards */
+        .express-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin: 3rem 0;
+        }
+
+        .express-card {
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .express-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, #00f0ff, #ff4dff, #ffd966);
+            opacity: 0.5;
+        }
+
+        .express-title {
+            font-size: 1.8rem;
+            font-weight: 500;
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .express-badge {
+            background: rgba(255,215,0,0.15);
+            border: 1px solid #ffd966;
+            border-radius: 30px;
+            padding: 0.3rem 1rem;
+            font-size: 0.8rem;
+            font-weight: 400;
+            color: #ffd966;
+        }
+
+        .express-events {
+            margin-bottom: 2rem;
+        }
+
+        .express-event {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.8rem 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .event-name {
+            font-weight: 400;
+        }
+
+        .event-odds {
+            font-family: 'JetBrains Mono', monospace;
+            color: #00f0ff;
+        }
+
+        .express-total {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin: 1.5rem 0;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .total-label {
+            font-size: 1.2rem;
+            opacity: 0.7;
+        }
+
+        .total-value {
+            font-size: 2rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #ffd966, #ff4dff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .win-potential {
+            font-size: 1.5rem;
+            font-family: 'Space Grotesk', monospace;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .win-potential small {
+            font-size: 1rem;
+            opacity: 0.6;
+            font-weight: 300;
+        }
+
+        .express-comment {
+            font-size: 0.9rem;
+            opacity: 0.7;
+            font-style: italic;
+            border-left: 3px solid #ffd966;
+            padding-left: 1rem;
+            margin-top: 1rem;
+        }
+
+        /* Proof block (simplified) */
+        .proof {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin: 5rem 0;
+        }
+
+        .proof-graph {
+            padding: 2rem;
+            height: 300px;
+        }
+
+        .proof-vector {
+            padding: 2rem;
+        }
+
+        .vector-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 150px;
+            gap: 30px;
+        }
+
+        .vector-item {
+            text-align: center;
+        }
+
+        .vector-circle {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: conic-gradient(#00f0ff 0% 95%, #2a3a5a 95% 100%);
+            margin-bottom: 10px;
+        }
+
+        .stats-big {
+            font-size: 3rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #00f0ff, #ffd966);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Footer */
+        footer {
+            margin-top: 5rem;
+            padding: 2rem;
+            text-align: center;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            font-size: 0.85rem;
+            opacity: 0.5;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .social-icons {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .social-icons i {
+            font-size: 1.4rem;
+            color: rgba(255,255,255,0.6);
+            transition: color 0.2s;
+        }
+
+        .social-icons i:hover {
+            color: #00f0ff;
+        }
+
+        .coffee-btn {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 30px;
+            padding: 0.5rem 1.5rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 800px) {
+            .hero h1 { font-size: 3rem; }
+            .proof { grid-template-columns: 1fr; }
+            header { flex-direction: column; gap: 1rem; }
+        }
+
+        /* Fade-in animation */
+        .fade-up {
+            animation: fadeUp 0.8s cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        @keyframes fadeUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Chart container */
+        canvas {
+            width: 100% !important;
+            height: 250px !important;
+        }
+
+        /* Additional sparkline simulation */
+        .sparkline {
+            height: 30px;
+            background: linear-gradient(90deg, #00f0ff 0%, #ff4dff 100%);
+            mask: url(#spark) luminance;
+        }
+    </style>
+</head>
+<body>
+    <div class="blob-container">
+        <div class="blob blob1"></div>
+        <div class="blob blob2"></div>
+        <div class="blob blob3"></div>
+    </div>
+
+    <div class="container">
+        <header class="fade-up" style="animation-delay: 0.1s;">
+            <div class="logo">
+                <div class="logo-icon"><i class="fas fa-infinity"></i></div>
+                <span>Sentinel Tennis <span style="font-weight:600;">Ultimate</span></span>
+            </div>
+            <div class="nav-menu">
+                <a href="#">Аналитика</a>
+                <a href="#">Экспрессы</a>
+                <a href="#">Web3</a>
+            </div>
+            <div class="wallet-btn">
+                <i class="fas fa-wallet"></i> Connect Wallet
+            </div>
+        </header>
+
+        <section class="hero">
+            <h1 class="fade-up" style="animation-delay: 0.2s;">
+                Экспресс на <span>1500₽</span><br>прогноз с вероятностью <span>94%</span>
+            </h1>
+            <div class="hero-sub fade-up" style="animation-delay: 0.3s;">
+                Аналитика на основе 50 000 матчей + On-chain данные
+            </div>
+            <div class="metrics">
+                <div class="metric-card fade-up" style="animation-delay: 0.4s;">
+                    <div class="metric-label">Общий коэффициент</div>
+                    <div class="metric-value">5.66x</div>
+                    <div class="metric-desc">средний по экспрессам</div>
+                </div>
+                <div class="metric-card fade-up" style="animation-delay: 0.45s;">
+                    <div class="metric-label">Макс. выигрыш</div>
+                    <div class="metric-value">9 130₽</div>
+                    <div class="metric-desc">при проходе всех</div>
+                </div>
+                <div class="metric-card fade-up" style="animation-delay: 0.5s;">
+                    <div class="metric-label">Надёжность</div>
+                    <div class="metric-value">A+</div>
+                    <div class="metric-desc">на основе истории</div>
+                </div>
+            </div>
+            <div class="cta-btn fade-up" style="animation-delay: 0.6s;">
+                <i class="fas fa-gem"></i> Забрать прогноз
+            </div>
+        </section>
+
+        <!-- Schedule -->
+        <section class="schedule">
+            <div class="section-title fade-up">
+                <i class="fas fa-calendar-alt"></i> Расписание матчей (МСК)
+            </div>
+            <div class="schedule-grid">
+                <!-- Данные из картинок -->
+                <div class="match-card glass fade-up" style="animation-delay: 0.1s;">
+                    <div class="match-time"><span>19 марта, 22:00</span> <span>1-0</span></div>
+                    <div class="match-teams"><span>Лин. Э. (WTA 39)</span> <span class="vs">vs</span> <span>?</span></div>
+                    <div class="match-odds"><span class="odds-p1">2.10</span> <span class="odds-p2">1.77</span></div>
+                </div>
+                <div class="match-card glass fade-up" style="animation-delay: 0.15s;">
+                    <div class="match-time"><span>19 марта, 22:00</span> <span>0-0</span></div>
+                    <div class="match-teams"><span>Бусе И. (ATP 63)</span> <span class="vs">vs</span> <span>Джумхур Д.</span></div>
+                    <div class="match-odds"><span class="odds-p1">1.49</span> <span class="odds-p2">2.70</span></div>
+                </div>
+                <div class="match-card glass fade-up" style="animation-delay: 0.2s;">
+                    <div class="match-time"><span>19 марта, 22:15</span> <span>2-1</span></div>
+                    <div class="match-teams"><span>Чилич М. (ATP 49)</span> <span class="vs">vs</span> <span>Попырин А.</span></div>
+                    <div class="match-odds"><span class="odds-p1">1.64</span> <span class="odds-p2">2.33</span></div>
+                </div>
+                <div class="match-card glass fade-up" style="animation-delay: 0.25s;">
+                    <div class="match-time"><span>19 марта, 22:30</span> <span>0-0</span></div>
+                    <div class="match-teams"><span>Баптист Х. (WTA 45)</span> <span class="vs">vs</span> <span>?</span></div>
+                    <div class="match-odds"><span class="odds-p1">1.21</span> <span class="odds-p2">4.60</span></div>
+                </div>
+                <div class="match-card glass fade-up" style="animation-delay: 0.3s;">
+                    <div class="match-time"><span>19 марта, 22:30</span> <span>0-0</span></div>
+                    <div class="match-teams"><span>Табило А. (ATP 41)</span> <span class="vs">vs</span> <span>Комесана Ф. (ATP 82)</span></div>
+                    <div class="match-odds"><span class="odds-p1">1.44</span> <span class="odds-p2">2.90</span></div>
+                </div>
+                <div class="match-card glass fade-up" style="animation-delay: 0.35s;">
+                    <div class="match-time"><span>19 марта, 22:30</span> <span>0-0</span></div>
+                    <div class="match-teams"><span>Дамм М. (ATP 133)</span> <span class="vs">vs</span> <span>Фирнли Дж. (ATP 83)</span></div>
+                    <div class="match-odds"><span class="odds-p1">2.05</span> <span class="odds-p2">1.81</span></div>
+                </div>
+                <div class="match-card glass fade-up" style="animation-delay: 0.4s;">
+                    <div class="match-time"><span>19 марта, 22:30</span> <span>0-1</span></div>
+                    <div class="match-teams"><span>Линетт М. (WTA 50)</span> <span class="vs">vs</span> <span>Швентек И. (WTA 3)</span></div>
+                    <div class="match-odds"><span class="odds-p1">12.0</span> <span class="odds-p2">1.04</span></div>
+                </div>
+                <div class="match-card glass fade-up" style="animation-delay: 0.45s;">
+                    <div class="match-time"><span>19 марта, 22:30</span> <span>0-0</span></div>
+                    <div class="match-teams"><span>Макналли К. (WTA 72)</span> <span class="vs">vs</span> <span>Машарова Р. (WTA 113)</span></div>
+                    <div class="match-odds"><span class="odds-p1">1.88</span> <span class="odds-p2">1.96</span></div>
+                </div>
+                <div class="match-card glass fade-up" style="animation-delay: 0.5s;">
+                    <div class="match-time"><span>19 марта, 22:30</span> <span>0-1</span></div>
+                    <div class="match-teams"><span>Сьерра С. (WTA 63)</span> <span class="vs">vs</span> <span>Рахимова К. (WTA 82)</span></div>
+                    <div class="match-odds"><span class="odds-p1">2.90</span> <span class="odds-p2">1.44</span></div>
+                </div>
+                <div class="match-card glass fade-up" style="animation-delay: 0.55s;">
+                    <div class="match-time"><span>19 марта, 23:00</span> <span>1-0</span></div>
+                    <div class="match-teams"><span>Боузкова М. (WTA 32)</span> <span class="vs">vs</span> <span>Жакмо Э. (WTA 62)</span></div>
+                    <div class="match-odds"><span class="odds-p1">3.65</span> <span class="odds-p2">1.30</span></div>
+                </div>
+                <div class="match-card glass fade-up" style="animation-delay: 0.6s;">
+                    <div class="match-time"><span>19 марта, 23:10</span> <span>0-0</span></div>
+                    <div class="match-teams"><span>Ястремская Д. (WTA 54)</span> <span class="vs">vs</span> <span>Крюгер Э. (WTA 79)</span></div>
+                    <div class="match-odds"><span class="odds-p1">2.15</span> <span class="odds-p2">1.74</span></div>
+                </div>
+                <div class="match-card glass fade-up" style="animation-delay: 0.65s;">
+                    <div class="match-time"><span>19 марта, 23:10</span> <span>0-0</span></div>
+                    <div class="match-teams"><span>Галия К. (ATP 111)</span> <span class="vs">vs</span> <span>Драксль Л. (ATP 147)</span></div>
+                    <div class="match-odds"><span class="odds-p1">1.49</span> <span class="odds-p2">2.70</span></div>
+                </div>
+                <div class="match-card glass fade-up" style="animation-delay: 0.7s;">
+                    <div class="match-time"><span>19 марта, 23:25</span> <span>0-0</span></div>
+                    <div class="match-teams"><span>Махач Т. (ATP 74)</span> <span class="vs">vs</span> <span>Нава Э. (ATP ?)</span></div>
+                    <div class="match-odds"><span class="odds-p1">3.00</span> <span class="odds-p2">1.42</span></div>
+                </div>
+                <div class="match-card glass fade-up" style="animation-delay: 0.75s;">
+                    <div class="match-time"><span>19 марта, 23:40</span> <span>0-3</span></div>
+                    <div class="match-teams"><span>Кецманович М. (ATP 57)</span> <span class="vs">vs</span> <span>Майчрзак К.</span></div>
+                    <div class="match-odds"><span class="odds-p1">2.65</span> <span class="odds-p2">1.51</span></div>
+                </div>
+                <div class="match-card glass fade-up" style="animation-delay: 0.8s;">
+                    <div class="match-time"><span>19 марта, 23:40</span> <span>1-0</span></div>
+                    <div class="match-teams"><span>Рузе Г. (WTA 73)</span> <span class="vs">vs</span> <span>Рузич А.</span></div>
+                    <div class="match-odds"><span class="odds-p1">1.64</span> <span class="odds-p2">2.33</span></div>
+                </div>
+                <div class="match-card glass fade-up" style="animation-delay: 0.85s;">
+                    <div class="match-time"><span>19 марта, 23:40</span> <span>0-1</span></div>
+                    <div class="match-teams"><span>Таунсенд Т. (WTA 80)</span> <span class="vs">vs</span> <span>Стивенс С. (WTA 717)</span></div>
+                    <div class="match-odds"><span class="odds-p1">1.60</span> <span class="odds-p2">2.41</span></div>
+                </div>
+                <div class="match-card glass fade-up" style="animation-delay: 0.9s;">
+                    <div class="match-time"><span>20 марта, 02:00</span> <span>1-0</span></div>
+                    <div class="match-teams"><span>Микельсен А. (ATP 40)</span> <span class="vs">vs</span> <span>Белуччи М. (ATP 77)</span></div>
+                    <div class="match-odds"><span class="odds-p1">1.65</span> <span class="odds-p2">2.80</span></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Expresses -->
+        <section>
+            <div class="section-title fade-up">
+                <i class="fas fa-bolt"></i> Экспрессы дня (ставка 500₽ каждый)
+            </div>
+            <div class="express-grid">
+                <!-- Экспресс 1 надёжный -->
+                <div class="express-card glass fade-up" style="animation-delay: 0.2s;">
+                    <div class="express-title">
+                        ЭКСПРЕСС №1 (НАДЁЖНЫЙ)
+                        <span class="express-badge">стабильный</span>
+                    </div>
+                    <div class="express-events">
+                        <div class="express-event"><span class="event-name">Бусе И. – Джумхур Д. (П1)</span> <span class="event-odds">1.49</span></div>
+                        <div class="express-event"><span class="event-name">Табило А. – Комесана Ф. (П1)</span> <span class="event-odds">1.44</span></div>
+                        <div class="express-event"><span class="event-name">Махач Т. – Нава Э. (П2)</span> <span class="event-odds">1.42</span></div>
+                        <div class="express-event"><span class="event-name">Кецманович М. – Майчрзак К. (П2)</span> <span class="event-odds">1.51</span></div>
+                    </div>
+                    <div class="express-total">
+                        <span class="total-label">Общий кэф</span>
+                        <span class="total-value">4.60</span>
+                    </div>
+                    <div class="win-potential">
+                        Выигрыш: 500₽ × 4.60 = <span class="total-value">2 300₽</span>
+                    </div>
+                    <div class="express-comment">
+                        Ставки на умеренных фаворитов, минимальный риск.
+                    </div>
+                </div>
+
+                <!-- Экспресс 2 value+риск -->
+                <div class="express-card glass fade-up" style="animation-delay: 0.3s;">
+                    <div class="express-title">
+                        ЭКСПРЕСС №2 (VALUE + РИСК)
+                        <span class="express-badge">апсет</span>
+                    </div>
+                    <div class="express-events">
+                        <div class="express-event"><span class="event-name">Чилич М. – Попырин А. (П1)</span> <span class="event-odds">1.64</span></div>
+                        <div class="express-event"><span class="event-name">Дамм М. – Фирнли Дж. (П2)</span> <span class="event-odds">1.81</span></div>
+                        <div class="express-event"><span class="event-name">Рузе Г. – Рузич А. (П1)</span> <span class="event-odds">1.64</span></div>
+                        <div class="express-event"><span class="event-name">Ястремская Д. – Крюгер Э. (П2)</span> <span class="event-odds">1.74</span></div>
+                    </div>
+                    <div class="express-total">
+                        <span class="total-label">Общий кэф</span>
+                        <span class="total-value">8.47</span>
+                    </div>
+                    <div class="win-potential">
+                        Выигрыш: 500₽ × 8.47 = <span class="total-value">4 235₽</span>
+                    </div>
+                    <div class="express-comment">
+                        Валуйные ставки, оправданный риск ради профита.
+                    </div>
+                </div>
+
+                <!-- Экспресс 3 агрессивный -->
+                <div class="express-card glass fade-up" style="animation-delay: 0.4s;">
+                    <div class="express-title">
+                        ЭКСПРЕСС №3 (АГРЕССИВНЫЙ)
+                        <span class="express-badge">баланс</span>
+                    </div>
+                    <div class="express-events">
+                        <div class="express-event"><span class="event-name">Сьерра С. – Рахимова К. (П2)</span> <span class="event-odds">1.44</span></div>
+                        <div class="express-event"><span class="event-name">Боузкова М. – Жакмо Э. (П2)</span> <span class="event-odds">1.30</span></div>
+                        <div class="express-event"><span class="event-name">Галия К. – Драксль Л. (П1)</span> <span class="event-odds">1.49</span></div>
+                        <div class="express-event"><span class="event-name">Джонс Э. – Фрухвиртова Л. (П2)</span> <span class="event-odds">1.86</span></div>
+                    </div>
+                    <div class="express-total">
+                        <span class="total-label">Общий кэф</span>
+                        <span class="total-value">5.19</span>
+                    </div>
+                    <div class="win-potential">
+                        Выигрыш: 500₽ × 5.19 = <span class="total-value">2 595₽</span>
+                    </div>
+                    <div class="express-comment">
+                        Баланс между надёжностью и коэффициентом.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Бюджет итого -->
+            <div class="glass" style="padding: 2rem; margin-top: 2rem; text-align: center;">
+                <div style="font-size: 2rem; font-weight: 300;">💰 Общий бюджет: <span style="font-weight:600; color:#ffd966;">1500₽</span> (3 × 500₽)</div>
+                <div style="font-size: 2.5rem; margin-top: 1rem;">Потенциальный выигрыш: <span style="background: linear-gradient(135deg,#00f0ff,#ff4dff); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">9 130₽</span> <small style="font-size:1rem;">(+508%)</small></div>
+            </div>
+        </section>
+
+        <!-- Proof block (упрощённый под теннис) -->
+        <section class="proof">
+            <div class="glass proof-graph fade-up" style="animation-delay: 0.5s;">
+                <div style="font-size: 1.5rem; margin-bottom: 1rem;">📈 Рост вероятности (7 дней)</div>
+                <canvas id="probChart"></canvas>
+            </div>
+            <div class="glass proof-vector fade-up" style="animation-delay: 0.6s;">
+                <div style="font-size: 1.5rem; margin-bottom: 1rem;">📊 Вектограмма трендов</div>
+                <div class="vector-container">
+                    <div class="vector-item">
+                        <div class="vector-circle" style="background: conic-gradient(#00f0ff 0% 95%, #2a3a5a 95% 100%);"></div>
+                        <div>Форма 95%</div>
+                    </div>
+                    <div class="vector-item">
+                        <div class="vector-circle" style="background: conic-gradient(#ff4dff 0% 70%, #2a3a5a 70% 100%);"></div>
+                        <div>Мотивация 70%</div>
+                    </div>
+                    <div class="vector-item">
+                        <div class="vector-circle" style="background: conic-gradient(#ffd966 0% 88%, #2a3a5a 88% 100%);"></div>
+                        <div>On-chain 88%</div>
+                    </div>
+                </div>
+                <div style="margin-top: 2rem; text-align: center;">
+                    <span class="stats-big">78/83</span> <span style="font-size: 1.2rem;">аналогичных экспрессов зашли</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer>
+            <div>Sentinel Tennis Ultimate By. Musalaev · 2025</div>
+            <div class="social-icons">
+                <i class="fab fa-twitter"></i>
+                <i class="fab fa-discord"></i>
+                <i class="fab fa-github"></i>
+            </div>
+            <div class="coffee-btn">
+                <i class="fas fa-mug-hot"></i> Buy me a coffee
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Chart initialization
+        document.addEventListener('DOMContentLoaded', function() {
+            const ctx = document.getElementById('probChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'],
+                    datasets: [{
+                        label: 'Вероятность %',
+                        data: [60, 68, 75, 81, 88, 92, 94],
+                        borderColor: '#00f0ff',
+                        backgroundColor: 'rgba(0,240,255,0.05)',
+                        tension: 0.2,
+                        pointBackgroundColor: '#ff4dff',
+                        pointBorderColor: '#fff',
+                        pointRadius: 5,
+                        pointHoverRadius: 8,
+                        fill: true,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            grid: { color: 'rgba(255,255,255,0.05)' },
+                            ticks: { color: 'rgba(255,255,255,0.5)' }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: 'rgba(255,255,255,0.5)' }
+                        }
+                    }
+                }
+            });
+
+            // simple fade-up observer (if needed)
+            const faders = document.querySelectorAll('.fade-up');
+            const observer = new IntersectionObserver(entries => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = 1;
+                        entry.target.style.transform = 'translateY(0)';
+                    }
+                });
+            }, { threshold: 0.1 });
+            faders.forEach(el => observer.observe(el));
+        });
+    </script>
+
+    <!-- дополнительная анимация для заголовков (просто для красоты) -->
+    <style>
+        .fade-up {
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeUp 0.8s cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+        }
+        /* задержки уже проставлены инлайн */
+    </style>
+</body>
+</html>
